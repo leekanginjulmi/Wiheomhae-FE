@@ -42,8 +42,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, signal?: AbortSignal, auth?: Auth, body?: object): Promise<T> {
-  const headers = new Headers({ Accept: 'application/json' })
+async function fetchResponse(
+  path: string, signal?: AbortSignal, auth?: Auth, body?: object, accept = 'application/json',
+): Promise<Response> {
+  const headers = new Headers({ Accept: accept })
   if (auth) {
     headers.set('Authorization', `Bearer ${auth.token}`)
     if (path.startsWith('/responder/') && auth.responderId !== undefined) {
@@ -52,9 +54,8 @@ async function request<T>(path: string, signal?: AbortSignal, auth?: Auth, body?
   }
   if (body) headers.set('Content-Type', 'application/json')
 
-  let response: Response
   try {
-    response = await fetch(`/demo/api${path}`, {
+    return await fetch(`/demo/api${path}`, {
       method: body ? 'POST' : 'GET',
       headers,
       body: body && JSON.stringify(body),
@@ -69,6 +70,10 @@ async function request<T>(path: string, signal?: AbortSignal, auth?: Auth, body?
     throw new ApiError(0, 'NETWORK_ERROR', '서버에 연결하지 못했어.', { cause })
   }
 
+}
+
+async function request<T>(path: string, signal?: AbortSignal, auth?: Auth, body?: object): Promise<T> {
+  const response = await fetchResponse(path, signal, auth, body)
   let payload: unknown
   try {
     payload = await response.json()
@@ -112,6 +117,16 @@ export function createApi({ token, responderId }: Auth) {
     zones: (signal?: AbortSignal) => call<ZonesResponse>('/admin/zones', signal),
     zone: (zoneId: string, signal?: AbortSignal) =>
       call<ZoneDetail>(`/admin/zones/${encode(zoneId)}`, signal),
+    sceneMedia: async (filename: string, signal?: AbortSignal): Promise<Blob> => {
+      const response = await fetchResponse(`/admin/media/${encode(filename)}`, signal, auth, undefined, 'image/*')
+      if (!response.ok) {
+        throw new ApiError(response.status, 'MEDIA_LOAD_FAILED', '장면 이미지를 불러오지 못했어요.')
+      }
+      if (!response.headers.get('Content-Type')?.startsWith('image/')) {
+        throw new ApiError(response.status, 'INVALID_MEDIA', '장면 이미지 형식을 확인할 수 없어요.')
+      }
+      return response.blob()
+    },
     requests: (signal?: AbortSignal) => call<RequestsResponse>('/admin/requests', signal),
     responders: (signal?: AbortSignal) => call<RespondersResponse>('/admin/responders', signal),
     createRequest: (zoneId: string, kind: RequestKind, signal?: AbortSignal) =>

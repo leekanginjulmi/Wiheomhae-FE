@@ -246,3 +246,33 @@
   .admin-status { max-height: none; }
   .admin-surface h2 { padding: .75rem; }
 }
+
+.admin-scene-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.admin-scene-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.admin-scene-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #5dd9ff;
+  pointer-events: none;
+}
+
+.admin-scene-box span {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: #07394f;
+  color: white;
+  padding: 0.125rem 0.25rem;
+  font-size: 0.75rem;
+}
