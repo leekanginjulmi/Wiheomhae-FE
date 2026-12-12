@@ -3,6 +3,7 @@ import { ApiError, createApi, type Auth } from '../../api/client'
 import { usePolling } from '../../api/usePolling'
 import logo from '../../assets/wiheomhae-logo.png'
 import { ZoneMap } from './ZoneMap'
+import { ZoneScene } from './ZoneScene'
 import { RequestList, type AdminApi } from './RequestList'
 import { requestKinds, requestStatuses } from './requestLabels'
 import './admin.css'
@@ -177,6 +178,7 @@ export default function AdminScreen({ auth }: { auth: Auth }) {
           <div className="admin-card-body">
             {detail.error ? <LoadError label="구역 상세" retry={detail.refresh} /> : null}
             {zone && currentZone && closure ? <>
+              {zoneDetail && !detail.error ? <ZoneScene scene={zoneDetail.scene} loadMedia={api.sceneMedia} /> : null}
               <section className="admin-section">
                 <h3>입수 통제</h3>
                 <p className={closure.status === 'CLOSED' ? 'admin-restriction' : undefined}>
