@@ -1,0 +1,39 @@
+name: Check linked issue
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  issues: read
+
+jobs:
+  check-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const branchIssue = /^([1-9]\d*)-(?:feat|fix|docs|chore|refactor|test|ci)-.+$/.exec(pr.head.ref);
+            const linkedIssues = [...new Set(
+              [...(pr.body ?? '').matchAll(/^Closes #([1-9]\d*)[ \t]*\r?$/gim)]
+                .map((match) => match[1])
+            )];
+
+            if (!branchIssue || linkedIssues.length !== 1 || linkedIssues[0] !== branchIssue[1]) {
+              core.setFailed('Use an issue-number branch and a matching standalone Closes #<number> line.');
+              return;
+            }
+
+            const issueNumber = Number(branchIssue[1]);
+            try {
+              const { data } = await github.rest.issues.get({ ...context.repo, issue_number: issueNumber });
+              if (data.pull_request || data.state !== 'open') {
+                core.setFailed(`#${issueNumber} must be an open issue in this repository.`);
+              }
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.setFailed(`Issue #${issueNumber} was not found in this repository.`);
+            }
