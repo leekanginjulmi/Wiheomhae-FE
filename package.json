@@ -4,11 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "vite apps/web",
+    "build": "tsc -b apps/web && vite build apps/web",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit"
+    "preview": "vite preview apps/web",
+    "typecheck": "tsc -b apps/web --noEmit"
   },
   "dependencies": {
     "react": "^19.3.1",
