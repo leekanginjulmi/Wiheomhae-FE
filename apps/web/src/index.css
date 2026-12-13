@@ -1,0 +1,64 @@
+@font-face {
+  font-family: Paperlogy;
+  src: url('./assets/Paperlogy-4Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Paperlogy;
+  src: url('./assets/Paperlogy-7Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --app-ink: #183747;
+  --app-blue: #1450b8;
+  --app-line: #bacbd5;
+  font-family: Paperlogy, "Apple SD Gothic Neo", system-ui, sans-serif;
+  color: var(--app-ink);
+  font-synthesis: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 3px solid var(--app-blue); outline-offset: 3px; }
+.app-entry { min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: #eaf8ff; }
+.app-login {
+  width: min(100%, 400px);
+  padding: 26px;
+  border: 1px solid var(--app-line);
+  border-radius: 16px;
+  background: white;
+}
+.app-login h1 { margin: 6px 0 22px; font-size: 24px; }
+.app-login form { display: grid; }
+.app-login label { margin-bottom: 5px; font-weight: 700; }
+.app-login input, .app-login select {
+  min-width: 0;
+  min-height: 44px;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--app-line);
+  border-radius: 8px;
+  color: var(--app-ink);
+  background: white;
+}
+.app-submit, .app-signout { min-height: 44px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.app-submit { color: white; background: var(--app-blue); }
+.app-submit:disabled { opacity: .65; cursor: wait; }
+.app-login a { color: var(--app-blue); }
+.app-auth-error { margin: 8px 0; color: #a52324; overflow-wrap: anywhere; }
+.app-auth-error:empty { margin-bottom: 0; }
+.app-signout {
+  position: fixed;
+  z-index: 5;
+  inset-inline-end: 16px;
+  inset-block-end: 16px;
+  border-color: var(--app-line);
+  color: var(--app-ink);
+  background: white;
+}
+.app-loading { margin: 20px; }
