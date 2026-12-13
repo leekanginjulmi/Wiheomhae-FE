@@ -3,11 +3,14 @@ import type {
   InboxResponse,
   LoginResponse,
   PatrolRequest,
+  Playback,
+  PlaybackResponse,
   PublicZone,
   RequestKind,
   RequestsResponse,
   Responder,
   RespondersResponse,
+  SceneResponse,
   ZoneDetail,
   ZonesResponse,
 } from './types'
@@ -98,6 +101,16 @@ async function request<T>(path: string, signal?: AbortSignal, auth?: Auth, body?
   return record as T
 }
 
+// 영상·이미지는 Authorization 헤더가 필요해 <img src>로 직접 열 수 없으므로 blob으로 받는다.
+async function fetchMedia(filename: string, token: string, signal?: AbortSignal) {
+  const response = await fetch(`/demo/api/admin/media/${encodeURIComponent(filename)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store', credentials: 'omit', mode: 'same-origin', redirect: 'error', signal,
+  })
+  if (!response.ok) throw new ApiError(response.status, 'MEDIA_ERROR', `미디어를 불러오지 못했어 (HTTP ${response.status}).`)
+  return response.blob()
+}
+
 export function loginResponder(responderId: string, pin: string, signal?: AbortSignal) {
   return request<LoginResponse>('/responder/login', signal, undefined, { responderId, pin })
 }
@@ -127,6 +140,13 @@ export function createApi({ token, responderId }: Auth) {
       call<PatrolRequest>(`/responder/requests/${encode(id)}/ack`, signal, { expectedVersion }),
     release: (id: string, expectedVersion: number, signal?: AbortSignal) =>
       call<PatrolRequest>(`/responder/requests/${encode(id)}/release`, signal, { expectedVersion }),
+    media: (filename: string, signal?: AbortSignal) => fetchMedia(filename, auth.token, signal),
+    sceneNow: (signal?: AbortSignal) => call<SceneResponse>('/admin/scene', signal),
+    selectScene: (sceneId: string, signal?: AbortSignal) =>
+      call<SceneResponse>('/admin/scene', signal, { sceneId }),
+    playbacks: (signal?: AbortSignal) => call<PlaybackResponse>('/admin/playback', signal),
+    controlPlayback: (zoneId: string, action: 'start' | 'stop', loop: boolean, signal?: AbortSignal) =>
+      call<Playback>('/admin/playback', signal, { zoneId, action, loop }),
     adminClosure: (zoneId: string, action: ClosureAction, expectedVersion: number, signal?: AbortSignal) =>
       call<PublicZone>(`/admin/zones/${encode(zoneId)}/closure`, signal, { action, expectedVersion }),
   }

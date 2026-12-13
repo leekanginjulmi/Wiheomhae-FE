@@ -106,8 +106,8 @@ export type Observation = {
 
 export type PublicZone = { demo: true; zoneId: string; closure: Closure; observation: Observation }
 
-type Detection = { bbox: [number, number, number, number]; score: number | null }
-type PersonDetection = Detection & { inWater: boolean | null; dwellSeconds: number | null }
+export type Detection = { bbox: [number, number, number, number]; score: number | null }
+export type PersonDetection = Detection & { inWater: boolean | null; dwellSeconds: number | null }
 
 export type Scene = {
   sceneId: string
@@ -154,3 +154,16 @@ export type ZonesResponse = {
   dataAt: string | null
   inputMode: '실제' | '혼합' | '전체 모의'
 }
+
+export type SceneResponse = { scene: Scene | null }
+export type Playback = {
+  zoneId: string
+  intervalSeconds: number
+  frames: number
+  running: boolean
+  loop: boolean | null
+  frameIndex: number | null
+  sceneId: string | null
+  startedAt: string | null
+}
+export type PlaybackResponse = { playbacks: Playback[] }

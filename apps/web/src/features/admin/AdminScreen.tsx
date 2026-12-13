@@ -3,16 +3,14 @@ import { ApiError, createApi, type Auth } from '../../api/client'
 import { usePolling } from '../../api/usePolling'
 import logo from '../../assets/wiheomhae-logo.png'
 import { ZoneMap } from './ZoneMap'
+import { SceneView } from './SceneView'
+import { StagingControls } from './StagingControls'
+import { assessmentLabels, peopleLabel } from './verdict'
 import { RequestList, type AdminApi } from './RequestList'
 import { requestKinds, requestStatuses } from './requestLabels'
 import './admin.css'
 
-const assessments: Record<string, string> = {
-  NO_SIGNAL: '탐지 신호 없음',
-  REVIEW_FIRST: '확인 우선',
-  RIP_SUSPECTED: '이안류 의심',
-  UNASSESSABLE: '판단 불가',
-}
+const assessments: Record<string, string> = assessmentLabels
 const closureStatuses: Record<string, string> = {
   UNCONFIRMED: '통제 미확인',
   CLOSED: '입수 통제 중',
@@ -133,6 +131,11 @@ export default function AdminScreen({ auth }: { auth: Auth }) {
 
     <div className="admin-layout">
       <div className="admin-map-column">
+        <section className="admin-surface">
+          <h2>{zone ? `구역 ${zone.zoneId} 영상` : '구역 영상'}</h2>
+          {zoneDetail ? <SceneView api={api} scene={zoneDetail.scene} />
+            : <p className="admin-map-message">{zone ? '영상 정보를 불러오는 중이에요.' : '구역을 선택해 주세요.'}</p>}
+        </section>
         <ZoneMap zoneId={zone?.zoneId} mapView={zoneDetail?.mapView} loading={Boolean(zone && !zoneDetail && !detail.error)} />
         <section className="admin-card admin-minimap">
           <div className="admin-minimap-head">
@@ -164,6 +167,7 @@ export default function AdminScreen({ auth }: { auth: Auth }) {
             {currentZone.assessment ? assessments[currentZone.assessment] ?? currentZone.assessment : '판정 정보 없음'}
           </span> : null}
         </div>
+        {currentZone ? <p className="admin-people-verdict">입수객 · {peopleLabel(currentZone.analysis)}</p> : null}
         <div className="admin-switcher" role="group" aria-label="관리 정보">
           <button type="button" aria-pressed={panel === 'zone'} onClick={() => setPanel('zone')}>구역</button>
           <button type="button" aria-pressed={panel === 'inbox'} onClick={() => setPanel('inbox')}>
@@ -201,6 +205,8 @@ export default function AdminScreen({ auth }: { auth: Auth }) {
                   </dl>
                 </> : <p className="admin-muted">관측 데이터가 없어요.</p>}
               </section>
+
+              {import.meta.env.VITE_STAGING_CONTROLS === 'true' ? <StagingControls api={api} zoneId={zone.zoneId} /> : null}
 
               <section className="admin-section">
                 <h3>확인 요청</h3>
