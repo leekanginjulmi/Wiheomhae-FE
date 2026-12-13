@@ -16,6 +16,10 @@ npm run dev
 
 브라우저는 현재 페이지의 메모리에 인증 정보를 보관합니다. 새로고침하거나 로그아웃하면 다시 로그인합니다. 배포할 때는 프런트엔드와 같은 출처의 `/demo/api/*` 경로를 FastAPI로 전달하고 `/field/`를 비롯한 화면 경로에 SPA 진입 파일을 서빙하도록 구성합니다. 백엔드 실행 및 번들·보정 파일의 환경 변수는 [백엔드 저장소](https://github.com/leekanginjulmi/Wiheomhae-BE-AI)를 참고하세요.
 
+백엔드에는 `/demo/api` 프록시가 없으므로 원격 배포에서는 프런트엔드 호스트(리버스 프록시·CDN 리라이트 등)가 같은 출처의 `/demo/api/*`를 FastAPI로 넘겨야 합니다. `RIPEYE_API_ORIGIN`은 Vite 개발 서버와 `npm run preview`에서만 적용됩니다.
+
+스테이징 전용 장면 선택·재생 제어(`/admin/scene`, `/admin/playback`)는 공유 상태와 자동 요청 규칙을 바꾸므로 기본으로 숨겨져 있습니다. 스테이징 빌드에서만 `VITE_STAGING_CONTROLS=true`를 설정하세요.
+
 저장소 루트에서 `npm run typecheck`, `npm run lint`, `npm run build`를 실행합니다. 빌드 결과는 루트의 `dist/`에 생기며 `npm run preview`로 확인할 수 있습니다.
 
 ## 구조
