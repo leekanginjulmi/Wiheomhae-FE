@@ -121,6 +121,9 @@ export type Scene = {
   people: { source: DetectionSource; detections: PersonDetection[] }
 }
 
+export type SceneSummary = Omit<Scene, 'cameraId' | 'rip' | 'people'>
+export type ScenesResponse = { scenes: SceneSummary[] }
+
 export type MapPoint = { x: number; y: number }
 export type MapView = {
   unit: string

@@ -1,14 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError, type Api } from '../../api/client'
 import { usePolling } from '../../api/usePolling'
+import type { SceneSummary } from '../../api/types'
 
 // 스테이징 전용: 장면 선택·재생은 BE의 공유 상태(모든 관제 화면, 자동 요청 규칙)를 바꾼다.
 // 빌드 시 VITE_STAGING_CONTROLS=true 일 때만 App에서 렌더링한다.
 export function StagingControls({ api, zoneId }: { api: Api; zoneId?: string }) {
   const playbacks = usePolling(api.playbacks)
   const [sceneId, setSceneId] = useState('')
+  // null이면 목록을 못 받은 것(PR #82 미배포 BE 등)이라 직접 입력으로 대체한다.
+  const [scenes, setScenes] = useState<SceneSummary[] | null>(null)
   const [message, setMessage] = useState('')
   const playback = playbacks.data?.playbacks.find((item) => item.zoneId === zoneId)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    api.scenes(controller.signal).then((res) => setScenes(res.scenes), () => {})
+    return () => controller.abort()
+  }, [api])
 
   async function run(action: () => Promise<unknown>, done: string) {
     try {
@@ -33,7 +42,11 @@ export function StagingControls({ api, zoneId }: { api: Api; zoneId?: string }) 
       event.preventDefault()
       if (sceneId.trim()) void run(() => api.selectScene(sceneId.trim()), '장면을 선택했어요.')
     }}>
-      <label>장면 ID<input value={sceneId} onChange={(event) => setSceneId(event.target.value)} /></label>
+      {scenes ? <label>장면<select value={sceneId} onChange={(event) => setSceneId(event.target.value)}>
+        <option value="">장면을 고르세요</option>
+        {scenes.filter((scene) => scene.zoneId === zoneId).map((scene) => <option key={scene.sceneId} value={scene.sceneId}>{scene.sceneId}</option>)}
+      </select></label>
+        : <label>장면 ID<input value={sceneId} onChange={(event) => setSceneId(event.target.value)} /></label>}
       <button type="submit" disabled={!sceneId.trim()}>장면 선택</button>
     </form>
     <p role="status">{message}</p>

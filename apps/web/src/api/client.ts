@@ -11,6 +11,7 @@ import type {
   Responder,
   RespondersResponse,
   SceneResponse,
+  ScenesResponse,
   ZoneDetail,
   ZonesResponse,
 } from './types'
@@ -142,6 +143,7 @@ export function createApi({ token, responderId }: Auth) {
       call<PatrolRequest>(`/responder/requests/${encode(id)}/release`, signal, { expectedVersion }),
     media: (filename: string, signal?: AbortSignal) => fetchMedia(filename, auth.token, signal),
     sceneNow: (signal?: AbortSignal) => call<SceneResponse>('/admin/scene', signal),
+    scenes: (signal?: AbortSignal) => call<ScenesResponse>('/admin/scenes', signal),
     selectScene: (sceneId: string, signal?: AbortSignal) =>
       call<SceneResponse>('/admin/scene', signal, { sceneId }),
     playbacks: (signal?: AbortSignal) => call<PlaybackResponse>('/admin/playback', signal),
