@@ -206,7 +206,7 @@ export default function AdminScreen({ auth }: { auth: Auth }) {
                 </> : <p className="admin-muted">관측 데이터가 없어요.</p>}
               </section>
 
-              {import.meta.env.VITE_STAGING_CONTROLS === 'true' ? <StagingControls api={api} zoneId={zone.zoneId} /> : null}
+              {import.meta.env.VITE_STAGING_CONTROLS === 'true' ? <StagingControls key={zone.zoneId} api={api} zoneId={zone.zoneId} /> : null}
 
               <section className="admin-section">
                 <h3>확인 요청</h3>
